@@ -9,6 +9,45 @@
 
 Turn an ordinary room video or set of photos into an **editable 3D Blender scene** — complete with refined furniture geometry, photo-textured materials, fitted lighting, and an optional standalone interactive web viewer.
 
+## Run with pixi
+
+On Linux x86-64 with a CUDA 13 driver, install [Pixi](https://pixi.sh).
+Use an existing Blender 5.2.2 binary or install the checksum-pinned Linux build
+with the second command below (requires curl, sha256sum and GNU tar with xz).
+
+```sh
+pixi install --locked
+pixi run blender-install
+pixi run aha3d init --non-interactive --blender "$PWD/.runtime/blender-5.2.2-linux-x64/blender"
+pixi run setup-check
+pixi run tests
+pixi run dry-run configs/run.minimum.example.json
+```
+
+The example previews a plan without starting agents. For a real run configure
+your own inputs and authenticated Codex CLI, then pass the scene config to
+`pixi run check-config`, `pixi run dry-run` and `pixi run minimum` or
+`pixi run full-run`. Use the matching minimum or full example as a template.
+Select pipeline, dev, reference, metrics, docs or full with `-e`. Default
+includes pipeline and dev tools. Full adds metrics and catalog tools.
+
+The optional external Pi3X and SAM 3 environments are separate. Configure
+their Python executables, Pi3 source tree and checkpoints with the flags in
+`pixi run aha3d init --help`. Setup checks configured paths and imports.
+Request access to [SAM 3](https://huggingface.co/facebook/sam3) first.
+Keep machine settings in the ignored configs/runtime.local.json.
+
+### Standalone COLMAP plugin
+
+Run `pixi run python -m aha3d.colmap MODEL PHOTOS BUNDLE --meters-per-unit 1`
+for a metric, upright, undistorted COLMAP text export. Replace 1 with a measured
+scale for nonmetric models. Supply equal-size PINHOLE or SIMPLE_PINHOLE photos.
+The converter preserves the world axes and uses increasing image IDs as view
+order. Set input.frames and input.cameras to observations.json and cameras.json
+inside the new bundle. Keep the source images in place. This posed RGB route
+supports Minimum Mode. Disable the shell stage unless you provide a separate
+[depth reference](docs/PLUGINS.md#prepared-bundles).
+
 ## News
 
 - **2026-12 — [Extensible Plugins](docs/PLUGINS.md)** let you use Apple RoomPlan or a 2D floor plan to guide the layout and automatically set the scale in meters from matching measurements. Replace Pi3X with your own laser scan or a unit-scale reconstruction from VGGT or COLMAP. To connect a custom tool, ask your coding agent to [build a plugin for you](.agents/skills/aha3d-plugins/SKILL.md).

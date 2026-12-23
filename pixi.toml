@@ -1,0 +1,70 @@
+[workspace]
+name = "aha3d"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[system-requirements]
+cuda = "13"
+libc = { family = "glibc", version = "2.35" }
+
+[dependencies]
+python = "3.12.*"
+
+[pypi-dependencies]
+aha3d = { path = ".", editable = true }
+
+[feature.pipeline.dependencies]
+numpy = ">=1.24"
+scipy = ">=1.10,<2"
+pillow = ">=10.1"
+opencv = ">=4.10"
+imageio-ffmpeg = ">=0.5"
+trimesh = ">=4"
+embreex = ">=4"
+
+[feature.metrics.dependencies]
+open-clip-torch = "*"
+lpips = "*"
+pytorch-gpu = ">=2.8"
+torchvision = "*"
+pillow = ">=10.1"
+scikit-image = "*"
+
+[feature.reference.dependencies]
+numpy = ">=1.24"
+scipy = ">=1.10,<2"
+pillow = ">=10.1"
+open3d = ">=0.18"
+opencv = ">=4.10"
+
+[feature.docs.dependencies]
+mkdocs-material = ">=9.5,<10"
+
+[feature.dev.dependencies]
+pytest = "*"
+ruff = "*"
+
+[feature.catalog.dependencies]
+rerun-sdk = "0.46.*"
+datafusion = "54.*"
+pandas = "*"
+rtree = "*"
+shapely = "*"
+
+[environments]
+default = { features = ["pipeline", "dev"], solve-group = "core" }
+pipeline = { features = ["pipeline"], solve-group = "core" }
+metrics = { features = ["metrics"], solve-group = "full" }
+reference = ["reference"]
+docs = ["docs"]
+dev = { features = ["pipeline", "dev"], solve-group = "core" }
+full = { features = ["pipeline", "metrics", "catalog", "dev"], solve-group = "full" }
+
+[tasks]
+setup-check = "python tools/check_setup.py"
+blender-install = "bash tools/install_blender.sh"
+check-config = "aha3d check-config --config"
+dry-run = "aha3d run --dry-run --config"
+minimum = "aha3d run --stage minimum --config"
+full-run = "aha3d run --config"
+tests = "python -m pytest -q"
