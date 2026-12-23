@@ -57,7 +57,7 @@ def select_patch(text, boxed, roi):
     Input candidates have mask, score and optional phrase. Candidate differences
     outside the declared patch do not establish a different local surface.
     """
-    count = np.count_nonzero(roi)
+    count = int(np.count_nonzero(roi))
     if not count:
         raise ValueError('Empty structural patch')
     rows = np.flatnonzero(roi.any(axis=1))
@@ -73,7 +73,7 @@ def select_patch(text, boxed, roi):
         if mask.shape != roi.shape:
             raise ValueError('SAM3 candidate raster differs from the native patch')
         cropped = mask[y0:y1, x0:x1] & roi_crop
-        return cropped, np.count_nonzero(cropped)
+        return cropped, int(np.count_nonzero(cropped))
 
     left = [(item, *coverage(item)) for item in text]
     right = [(item, *coverage(item)) for item in boxed]
@@ -84,7 +84,7 @@ def select_patch(text, boxed, roi):
         for b, bm, bc in right:
             if min(ac, bc) < MIN_PATCH_PIXELS:
                 continue
-            pixels = np.count_nonzero(am & bm)
+            pixels = int(np.count_nonzero(am & bm))
             containment = pixels / bc
             if pixels >= MIN_PATCH_PIXELS and containment >= CONTAINMENT:
                 eligible += 1
