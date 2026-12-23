@@ -51,11 +51,20 @@ pandas = "*"
 rtree = "*"
 shapely = "*"
 
+# Interpreter for runtime.sam3. Weights stay gated and are configured separately.
+[feature.sam3.dependencies]
+sam3 = "0.1.0.*"
+pytorch-gpu = ">=2.8"
+torchvision = "*"
+numpy = "*"
+pillow = ">=10.1"
+
 [environments]
 default = { features = ["pipeline", "dev"], solve-group = "core" }
 pipeline = { features = ["pipeline"], solve-group = "core" }
 metrics = { features = ["metrics"], solve-group = "full" }
 reference = ["reference"]
+sam3 = ["sam3"]
 docs = ["docs"]
 dev = { features = ["pipeline", "dev"], solve-group = "core" }
 full = { features = ["pipeline", "metrics", "catalog", "dev"], solve-group = "full" }
